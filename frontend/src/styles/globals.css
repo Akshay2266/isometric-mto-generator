@@ -1,0 +1,21 @@
+/*
+ * Global styles.
+ *
+ * Tailwind CSS v4 is loaded CSS-first: a single `@import "tailwindcss"` pulls
+ * in its preflight, utilities, and theme. Design tokens are declared in the
+ * `@theme` block and become available as utility classes and CSS variables.
+ */
+@import "tailwindcss";
+
+@theme {
+  --color-brand: #1e3a8a;
+  --color-brand-foreground: #ffffff;
+}
+
+:root {
+  color-scheme: light dark;
+}
+
+body {
+  @apply bg-slate-50 text-slate-900 antialiased;
+}

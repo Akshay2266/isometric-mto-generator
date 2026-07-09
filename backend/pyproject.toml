@@ -1,0 +1,63 @@
+# pyproject.toml — tooling configuration for the backend.
+#
+# We use this file ONLY for developer-tool configuration (lint, format,
+# type-check, test). Runtime dependencies live in requirements.txt so the
+# install story stays a simple `pip install -r requirements.txt`.
+
+[project]
+name = "isometric-mto-backend"
+version = "0.1.0"
+description = "Backend service that converts piping isometric drawings into a structured MTO."
+requires-python = ">=3.11"
+
+# ---------------------------------------------------------------------------
+# Ruff — fast linter + formatter (replaces flake8 + isort + black).
+# ---------------------------------------------------------------------------
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["app", "tests"]
+
+[tool.ruff.lint]
+# A sensible, strict-but-practical rule set:
+#   E,W  pycodestyle   F  pyflakes   I  isort   N  pep8-naming
+#   UP   pyupgrade     B  bugbear    SIM  simplify   C4  comprehensions
+select = ["E", "W", "F", "I", "N", "UP", "B", "SIM", "C4"]
+ignore = ["E501"]  # line length is enforced by the formatter, not the linter
+
+[tool.ruff.lint.per-file-ignores]
+# FastAPI's dependency-injection idiom is `param: T = Depends(...)`, which B008
+# flags by design. It is correct and intentional here.
+"app/api/*" = ["B008"]
+# `AppException` is a deliberate base-class name; concrete subclasses use the
+# conventional `...Error` suffix.
+"app/core/exceptions.py" = ["N818"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+
+# ---------------------------------------------------------------------------
+# Mypy — static type checking. Strict mode is deliberate: the assessment
+# demands "no `any`, proper typing". Strict makes gaps a hard error.
+# ---------------------------------------------------------------------------
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+plugins = ["pydantic.mypy"]
+
+# Third-party libraries that ship no type stubs — silence import errors
+# for those specific modules without weakening checks on our own code.
+[[tool.mypy.overrides]]
+module = ["fitz.*", "google.genai.*"]
+ignore_missing_imports = true
+
+# ---------------------------------------------------------------------------
+# Pytest
+# ---------------------------------------------------------------------------
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+addopts = "-ra -q"
+python_files = ["test_*.py"]

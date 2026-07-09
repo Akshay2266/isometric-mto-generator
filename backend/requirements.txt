@@ -1,0 +1,29 @@
+# ============================================================================
+# Runtime dependencies
+# ============================================================================
+# Web framework + ASGI server
+fastapi~=0.139.0
+uvicorn[standard]~=0.38.0
+
+# Configuration & validation (Pydantic v2 + settings support)
+pydantic~=2.13.0
+pydantic-settings~=2.7.0
+python-dotenv~=1.1.0
+
+# File upload parsing for FastAPI (multipart/form-data)
+python-multipart~=0.0.20
+
+# AI provider — modern Google GenAI SDK (`from google import genai`)
+google-genai~=2.10.0
+
+# File processing
+pillow~=11.0            # image decode / preprocess
+pymupdf~=1.28.0         # PDF → image rasterisation
+
+# Outbound HTTP (timeouts/retries against external services)
+httpx~=0.28.0
+
+# ============================================================================
+# Development / test dependencies
+# ============================================================================
+pytest~=8.4.0
