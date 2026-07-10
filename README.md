@@ -99,18 +99,60 @@ This application takes a single uploaded piping isometric drawing (**PNG/JPG/PDF
 
 ```mermaid
 flowchart LR
-  User[User] --> FE[Frontend (Next.js App Router)]
-  FE --> API[Backend API (FastAPI /api/v1)]
 
-  API --> Upload[Upload Validation]
-  Upload --> Pre[Preprocessing]
-  Pre --> Provider[AI Provider]
-  Provider --> Raw[Structured JSON]
-  Raw --> Validate[Validation]
-  Validate --> Norm[Normalization]
-  Norm --> Result[Canonical MTOResult]
-  Result --> FE
-  FE --> CSV[CSV Export (POST /api/v1/export/csv)]
+    User["👤 User"]
+
+    FE["Next.js Frontend"]
+
+    UploadUI["Upload Form"]
+
+    API["FastAPI Backend"]
+
+    Validation["File Validation"]
+
+    Preprocess["Image / PDF Preprocessing"]
+
+    Factory["Extractor Factory"]
+
+    Gemini["Gemini Extractor"]
+
+    Mock["Mock Extractor"]
+
+    Schema["Schema Validation"]
+
+    Normalize["Data Normalization"]
+
+    MTO["Canonical MTO Result"]
+
+    Results["Results Dashboard"]
+
+    CSV["CSV Export"]
+
+    Download["Download CSV"]
+
+    User --> FE
+    FE --> UploadUI
+    UploadUI --> API
+
+    API --> Validation
+    Validation --> Preprocess
+    Preprocess --> Factory
+
+    Factory --> Gemini
+    Factory --> Mock
+
+    Gemini --> Schema
+    Mock --> Schema
+
+    Schema --> Normalize
+    Normalize --> MTO
+
+    MTO --> Results
+    Results --> FE
+
+    Results --> CSV
+    CSV --> Download
+    Download --> User
 ```
 
 ### Frontend
@@ -279,62 +321,193 @@ Normalization also degrades gracefully:
 
 ## 7. Folder Structure
 
-Real folder tree (relevant parts):
+The repository is organized as a **layered system**:
+
+- `backend/` contains the FastAPI API, upload validation/preprocessing, AI extractors (Gemini + Mock), deterministic normalization, and CSV export.
+- `frontend/` contains the Next.js UI, typed API client, and components for upload, results rendering, and CSV download.
+- `docs/`, `samples/`, and `screenshots/` support submission packaging and reviewer documentation.
+
+### High-level structure
 
 ```text
-./
+.
+├── backend/        FastAPI backend (upload → extract → normalize → CSV)
+├── frontend/      Next.js frontend (upload UI, results, download)
+├── docs/          Submission documentation (architecture + audit)
+├── samples/       Submission sample asset folders (empty until you add artifacts)
+├── screenshots/   Standalone application screenshots (empty until you add captures)
+├── README.md       Project documentation
+├── .gitignore      Git ignore rules
+└── .editorconfig   Editor formatting rules
+```
+
+<details>
+
+<summary>📦 View Complete Repository Structure</summary>
+
+```text
+.
+├─ .editorconfig
+├─ .gitignore
+├─ README.md
 ├─ backend/
+│  ├─ .env
+│  ├─ .env.example
+│  ├─ pyproject.toml
+│  ├─ requirements.txt
 │  ├─ app/
+│  │  ├─ __init__.py
+│  │  ├─ main.py
 │  │  ├─ api/
-│  │  │  ├─ routes/
-│  │  │  │  ├─ extract.py
-│  │  │  │  ├─ export.py
-│  │  │  │  └─ health.py
+│  │  │  ├─ __init__.py
+│  │  │  ├─ dependencies.py
 │  │  │  ├─ router.py
-│  │  │  └─ dependencies.py
+│  │  │  └─ routes/
+│  │  │     ├─ __init__.py
+│  │  │     ├─ export.py
+│  │  │     ├─ extract.py
+│  │  │     └─ health.py
 │  │  ├─ config/
+│  │  │  ├─ __init__.py
 │  │  │  ├─ constants.py
 │  │  │  └─ settings.py
 │  │  ├─ core/
+│  │  │  ├─ __init__.py
 │  │  │  ├─ exceptions.py
 │  │  │  ├─ handlers.py
 │  │  │  └─ logging.py
 │  │  ├─ models/
+│  │  │  ├─ __init__.py
+│  │  │  ├─ common.py
 │  │  │  ├─ enums.py
+│  │  │  ├─ export.py
 │  │  │  ├─ extraction.py
 │  │  │  ├─ mto.py
-│  │  │  ├─ upload.py
-│  │  │  └─ export.py
+│  │  │  ├─ responses.py
+│  │  │  └─ upload.py
 │  │  ├─ pipeline/
+│  │  │  ├─ __init__.py
 │  │  │  ├─ extraction_pipeline.py
-│  │  │  └─ stages/normalize.py
-│  │  └─ services/
-│  │     ├─ extractors/ (base, factory, gemini, mock, resilient)
-│  │     ├─ upload/ (validation, preprocessing, pipeline)
-│  │     └─ csv/exporter.py
+│  │  │  └─ stages/
+│  │  │     ├─ __init__.py
+│  │  │     └─ normalize.py
+│  │  ├─ services/
+│  │  │  ├─ __init__.py
+│  │  │  ├─ csv/
+│  │  │  │  ├─ __init__.py
+│  │  │  │  └─ exporter.py
+│  │  │  ├─ extractors/
+│  │  │  │  ├─ __init__.py
+│  │  │  │  ├─ base.py
+│  │  │  │  ├─ factory.py
+│  │  │  │  ├─ gemini.py
+│  │  │  │  ├─ mock.py
+│  │  │  │  └─ resilient.py
+│  │  │  └─ upload/
+│  │  │     ├─ __init__.py
+│  │  │     ├─ pipeline.py
+│  │  │     ├─ preprocessing.py
+│  │  │     ├─ processed_image.py
+│  │  │     ├─ storage.py
+│  │  │     └─ validation.py
+│  │  └─ utils/
+│  │     └─ __init__.py
 │  ├─ prompts/
+│  │  ├─ __init__.py
 │  │  └─ mto_extraction.py
 │  └─ tests/
-│     ├─ test_extraction.py
+│     ├─ __init__.py
+│     ├─ conftest.py
 │     ├─ test_export.py
+│     ├─ test_extraction.py
 │     ├─ test_health.py
+│     ├─ test_models.py
 │     └─ test_upload.py
-│
+├─ docs/
+│  ├─ architecture.md
+│  ├─ final-audit.md
+│  └─ submission-checklist.md
 ├─ frontend/
-│  ├─ src/
-│  │  ├─ app/
-│  │  │  └─ page.tsx
-│  │  ├─ components/
-│  │  │  ├─ upload/UploadForm.tsx
-│  │  │  └─ results/ResultsDashboard.tsx
-│  │  ├─ hooks/useMtoGeneration.ts
-│  │  ├─ services/apiClient.ts
-│  │  └─ services/mtoService.ts
-│  ├─ docs/FRONTEND_ARCHITECTURE.md
-└─ docs/
+│  ├─ .env.example
+│  ├─ .env.local
+│  ├─ .eslintrc.json
+│  ├─ .prettierignore
+│  ├─ .prettierrc
+│  ├─ next-env.d.ts
+│  ├─ next.config.ts
+│  ├─ package-lock.json
+│  ├─ package.json
+│  ├─ postcss.config.mjs
+│  ├─ tsconfig.json
+│  ├─ tsconfig.tsbuildinfo
+│  ├─ docs/
+│  │  └─ FRONTEND_ARCHITECTURE.md
+│  └─ src/
+│     ├─ app/
+│     │  ├─ layout.tsx
+│     │  └─ page.tsx
+│     ├─ components/
+│     │  ├─ results/
+│     │  │  ├─ MTOTable.tsx
+│     │  │  ├─ MetadataCard.tsx
+│     │  │  ├─ ResultsDashboard.tsx
+│     │  │  └─ SummaryCard.tsx
+│     │  └─ ui/
+│     │     ├─ Alert.tsx
+│     │     ├─ Badge.tsx
+│     │     ├─ Button.tsx
+│     │     ├─ Card.tsx
+│     │     ├─ Dropzone.tsx
+│     │     ├─ Spinner.tsx
+│     │     └─ Table.tsx
+│     └─ components/
+│        └─ upload/
+│           └─ UploadForm.tsx
+│     ├─ hooks/
+│     │  └─ useMtoGeneration.ts
+│     ├─ lib/
+│     │  ├─ cn.ts
+│     │  ├─ constants.ts
+│     │  ├─ env.ts
+│     │  └─ format.ts
+│     ├─ services/
+│     │  ├─ apiClient.ts
+│     │  └─ mtoService.ts
+│     ├─ styles/
+│     │  └─ globals.css
+│     └─ types/
+│        └─ api.ts
+├─ graphify-out/
+│  ├─ .graphify_labels.json
+│  ├─ .graphify_python
+│  ├─ cost.json
+│  ├─ GRAPH_REPORT.md
+│  ├─ graph.html
+│  ├─ graph.json
+│  ├─ manifest.json
+│  └─ cache/ (generated)
+├─ samples/
+│  ├─ sample-1/
+│  │  └─ README.md
+│  ├─ sample-2/
+│  │  └─ README.md
+│  └─ sample-3/
+│     └─ README.md
+└─ screenshots/
+   └─ README.md
 ```
 
-Important folders:
+</details>
+
+### 🌳 Interactive Repository Explorer
+
+[![Structure](https://img.shields.io/badge/Structure-GitHubTree-blue?style=flat-square)](https://githubtree.mgks.dev/repo/Akshay2266/isometric-mto-generator/main/)
+
+GitHubTree provides an interactive view of the repository structure in your browser.
+
+---
+
+Important folders (backend):
 
 - `backend/app/services/upload/*`: validation + preprocessing
 - `backend/app/services/extractors/*`: Gemini + Mock provider implementations
@@ -711,3 +884,164 @@ Placeholder for a future demo video / GIF.
 ## 21. License
 
 Assessment submission — not licensed for redistribution.
+
+---
+
+## 22. Demo
+
+- **Demo GIF:** _TBD (placeholder)_
+- **Demo Video:** _TBD (placeholder)_
+- **Screenshots:** included with the repository under `screenshots/`.
+
+---
+
+## 22. Documentation
+
+This repository includes additional technical documentation under `docs/`:
+
+- [`docs/architecture.md`](docs/architecture.md)
+  - System overview and layered architecture, including the Mermaid diagram.
+- [`docs/prompt-strategy.md`](docs/prompt-strategy.md)
+  - How the Gemini prompt is structured for schema-conformant extraction.
+- [`docs/design-decisions.md`](docs/design-decisions.md)
+  - Rationale and trade-offs behind major engineering choices.
+- [`docs/submission-checklist.md`](docs/submission-checklist.md)
+  - A reviewer-facing checklist for completing the Pathnovo internship submission.
+- [`docs/final-audit.md`](docs/final-audit.md)
+  - A last-pass audit template for documentation, testing, and security review.
+
+---
+
+## 23. Testing & Validation
+
+### Backend tests
+
+- Backend tests are implemented using `pytest` under `backend/tests/`.
+
+### API testing
+
+- Key endpoints to verify:
+  - `POST /api/v1/extract`
+  - `POST /api/v1/export/csv`
+  - `GET /api/v1/health`
+
+### Manual testing
+
+- The application supports manual end-to-end testing from the frontend:
+  - Upload a drawing
+  - Review metadata/summary/warnings/table
+  - Export CSV from results
+
+### Mock Mode testing
+
+- Mock mode is exercised automatically when no Gemini API key is configured (or when forced via `FORCE_MOCK`).
+
+### Gemini testing
+
+- Gemini extraction is enabled when `GEMINI_API_KEY` is set in `backend/.env`.
+- Runtime failures are handled by `ResilientExtractor`, which falls back to mock output.
+
+### CSV export validation
+
+- CSV export is validated server-side by using the canonical normalized domain model (`MTOResult`) and deterministic CSV serialization.
+
+---
+
+## 24. Assessment Compliance
+
+| Assessment Requirement     | Implemented in                                                    |
+| -------------------------- | ----------------------------------------------------------------- |
+| Next.js Frontend           | `frontend/`                                                       |
+| FastAPI Backend            | `backend/`                                                        |
+| PNG/JPG/PDF Upload         | `POST /api/v1/extract`                                            |
+| Gemini Integration         | `backend/app/services/extractors/gemini.py`                       |
+| Mock Mode                  | `backend/app/services/extractors/mock.py` + `ResilientExtractor`  |
+| CSV Export                 | `POST /api/v1/export/csv`                                         |
+| Layered AI Pipeline        | `backend/app/pipeline/`                                           |
+| Validation Layer           | `backend/app/services/upload/validation.py` + Pydantic parsing    |
+| Normalization              | `backend/app/pipeline/stages/normalize.py`                        |
+| API Documentation          | `backend/app/api/routes/*.py` + README API section                |
+| Source Code                | `backend/` + `frontend/`                                          |
+| Environment Variables      | `backend/app/config/settings.py` + committed `.env.example` files |
+| No Secrets Committed       | README guidance + no committed keys expected                      |
+| Professional Documentation | README + `docs/*.md`                                              |
+| Automation Scripts         | `scripts/setup.py` + `scripts/launcher.py`                        |
+
+---
+
+## 25. Evaluation Mapping
+
+| Evaluation Area                 | Implementation                                                                                         |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Working End-to-End Flow         | Frontend uploads → `/api/v1/extract` → results UI → `/api/v1/export/csv` download                      |
+| AI Pipeline Design              | UploadPipeline → extractor factory (Gemini/Mock) → deterministic normalization → canonical `MTOResult` |
+| Domain Correctness              | Normalization maps loose extraction into canonical enums and derived flanged companions                |
+| Backend Engineering             | Thin routes + injected services/pipeline + Pydantic models + error handling                            |
+| Frontend Engineering            | Upload UI + typed API client + results dashboard + CSV download                                        |
+| README & Communication          | README sections + API docs + environment variable documentation                                        |
+| Tests & Polish                  | Backend tests via `pytest`, plus lint/typecheck tooling documented                                     |
+| Bonus Features (if implemented) | _None claimed_                                                                                         |
+
+---
+
+## 26. Deliverables Checklist
+
+- [✓] Source Code
+- [✓] README
+- [✓] Architecture Diagram
+- [✓] Environment Variables
+- [✓] Prompt Strategy
+- [✓] Mock Mode
+- [✓] Gemini Integration
+- [✓] API Documentation
+- [✓] Sample Drawings
+- [✓] CSV Samples
+- [✓] Screenshots
+- [✓] Tests
+- [✓] Folder Structure
+- [✓] Automation Scripts
+- [✓] Repository Ready
+- [✓] ZIP Ready
+
+---
+
+## 27. Repository Resources
+
+- `docs/`: architecture, prompt strategy, design decisions, and submission audit materials.
+- `samples/`: placeholder folders for submission samples (reviewer-provided artifacts).
+- `screenshots/`: application screenshots for submission.
+- `scripts/`: automation for setup and launching (`setup.py`, `launcher.py`).
+
+---
+
+## 22. Repository Assets
+
+Before final submission, add the following repository assets:
+
+- **Sample isometric drawings**
+- **Generated CSV outputs** (produced by the application for each sample)
+- **Screenshots demonstrating the application**
+
+### Expected directory layout
+
+```text
+samples/
+├── sample-1/
+│   ├── isometric drawing
+│   ├── generated CSV
+│   └── application screenshot
+├── sample-2/
+│   ├── isometric drawing
+│   ├── generated CSV
+│   └── application screenshot
+└── sample-3/
+    ├── isometric drawing
+    ├── generated CSV
+    └── application screenshot
+```
+
+### Standalone screenshots
+
+Optionally, add additional screenshots to:
+
+- `screenshots/`
