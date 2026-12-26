@@ -31,13 +31,19 @@ def create_app() -> FastAPI:
         redoc_url="/redoc",     # ReDoc
     )
 
-    # Cross-origin access for the Next.js frontend during local development.
+    # Cross-origin access for the Next.js frontend. Origins come from
+    # configuration so each deployment (local, Render) allows only its own
+    # frontend, never a wildcard in production.
+    cors_options: dict[str, object] = {}
+    if settings.cors_allow_origin_regex:
+        cors_options["allow_origin_regex"] = settings.cors_allow_origin_regex
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_allow_origins,
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
+        **cors_options,
     )
 
     register_exception_handlers(app)

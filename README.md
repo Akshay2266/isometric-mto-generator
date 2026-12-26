@@ -8,6 +8,8 @@
 
 > **Project status:** Foundation scaffold (upload + preprocessing → AI pipeline → normalized MTO + CSV export).
 
+> **Deployment:** Ready for Render's free tier — see [`RENDER_DEPLOYMENT_GUIDE.md`](RENDER_DEPLOYMENT_GUIDE.md) and the root [`render.yaml`](render.yaml) Blueprint (FastAPI Web Service + Next.js Static Site).
+
 ---
 
 ## Table of Contents
@@ -558,6 +560,10 @@ See [Configuration](#9-configuration).
 
 Run backend (FastAPI) and frontend (Next.js) in separate terminals.
 
+### Deployment (Render free tier)
+
+The repository includes a root-level `render.yaml` Blueprint that deploys the backend as a Render Python Web Service and the frontend as a Render Static Site (Next.js static export from `frontend/out`). Step-by-step instructions, required environment variables, verification, and troubleshooting are in [`RENDER_DEPLOYMENT_GUIDE.md`](RENDER_DEPLOYMENT_GUIDE.md).
+
 ---
 
 ## 9. Configuration
@@ -579,6 +585,7 @@ These variables are implemented in `backend/app/config/settings.py`.
 | `MAX_IMAGE_DIMENSION_PX` |                                         `2200` | Longest-edge size used when downscaling normalized images (never upscales). |
 | `ENVIRONMENT`            |                                  `development` | Returned by health endpoint; used for environment labeling.                 |
 | `CORS_ALLOW_ORIGINS`     |                    `['http://localhost:3000']` | Origins allowed to call the API (CORS).                                     |
+| `CORS_ALLOW_ORIGIN_REGEX` | _(none)_ | Optional regex for additional allowed origins (e.g. Render preview URLs). |
 | `LOG_LEVEL`              |                                         `INFO` | Backend logging level.                                                      |
 
 ### Frontend (Next.js)
@@ -587,7 +594,7 @@ Implemented in `frontend/src/lib/env.ts`.
 
 | Variable                   |                 Default | Purpose                                          |
 | -------------------------- | ----------------------: | ------------------------------------------------ |
-| `NEXT_PUBLIC_API_BASE_URL` | `http://127.0.0.1:8000` | Backend base URL used by `fetch` in the browser. |
+| `NEXT_PUBLIC_API_BASE_URL` | `http://127.0.0.1:8000` | Backend base URL used by `fetch` in the browser. Embedded at build time — set it in Render before building. |
 
 ---
 

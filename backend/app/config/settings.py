@@ -58,6 +58,11 @@ class Settings(BaseSettings):
         default=["http://localhost:3000"],
         alias="CORS_ALLOW_ORIGINS",
     )
+    # Optional regex for additional allowed origins (e.g. preview deployments).
+    # Empty/unset means the regex is not used.
+    cors_allow_origin_regex: str | None = Field(
+        default=None, alias="CORS_ALLOW_ORIGIN_REGEX"
+    )
     log_level: str = Field(default="INFO", alias="LOG_LEVEL")
 
     @property

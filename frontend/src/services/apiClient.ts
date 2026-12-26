@@ -11,8 +11,12 @@
 import { env } from "@/lib/env";
 import type { ErrorResponse } from "@/types/api";
 
-/** Default per-request timeout. Gemini extraction can be slow, so this is generous. */
-const DEFAULT_TIMEOUT_MS = 90_000;
+/**
+ * Default per-request timeout. Gemini extraction can be slow, and a free-tier
+ * Render backend spins down after inactivity (cold start ~1 minute), so this
+ * leaves room for both the wake-up and the AI call.
+ */
+const DEFAULT_TIMEOUT_MS = 150_000;
 
 /**
  * A normalised, user-safe API error. `message` is always safe to display;
@@ -77,7 +81,7 @@ async function rawRequest(path: string, options: RequestOptions): Promise<Respon
       throw new ApiError("The request was cancelled.", "aborted", 0);
     }
     throw new ApiError(
-      "Could not reach the server. Check that the backend is running.",
+      "Could not reach the server. If the service was idle, it may take up to a minute to start — please try again.",
       "network_error",
       0,
     );

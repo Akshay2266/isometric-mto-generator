@@ -15,10 +15,32 @@ from __future__ import annotations
 
 from fastapi import APIRouter, File, UploadFile, status
 
-from app.api.dependencies import ExtractionPipelineDep
+from app.api.dependencies import ExtractionPipelineDep, SettingsDep
+from app.core.exceptions import ValidationError
 from app.models.upload import ExtractResponse
 
 router = APIRouter(tags=["extract"])
+
+# Read the multipart upload in chunks so an oversized request cannot force the
+# server to buffer an unbounded amount of data in memory.
+_READ_CHUNK_BYTES = 1024 * 1024
+
+
+async def _read_bounded(file: UploadFile, limit_bytes: int) -> bytes:
+    """Read ``file`` up to ``limit_bytes``; reject once exceeded."""
+    chunks: list[bytes] = []
+    total = 0
+    while True:
+        chunk = await file.read(_READ_CHUNK_BYTES)
+        if not chunk:
+            break
+        total += len(chunk)
+        if total > limit_bytes:
+            raise ValidationError(
+                f"File exceeds the maximum size of {limit_bytes // (1024 * 1024)} MB."
+            )
+        chunks.append(chunk)
+    return b"".join(chunks)
 
 
 @router.post(
@@ -35,10 +57,11 @@ router = APIRouter(tags=["extract"])
 )
 async def extract(
     pipeline: ExtractionPipelineDep,
+    settings: SettingsDep,
     file: UploadFile = File(..., description="The isometric drawing (PNG, JPG, or PDF)."),
 ) -> ExtractResponse:
     """Handle a single drawing upload and return its extracted MTO."""
-    data = await file.read()
+    data = await _read_bounded(file, settings.max_upload_size_bytes)
     return pipeline.run(
         filename=file.filename,
         declared_type=file.content_type,

@@ -1,0 +1,76 @@
+# Render Blueprint — recurring free tier (no payment method required).
+#
+# Services:
+#   1. isometric-mto-backend   — FastAPI web service (Python, plan: free)
+#   2. isometric-mto-frontend  — Next.js static site (static export from frontend/out)
+#
+# URLs are derived from the service names below:
+#   Backend : https://isometric-mto-backend.onrender.com
+#   Frontend: https://isometric-mto-frontend.onrender.com
+# If you rename a service, update CORS_ALLOW_ORIGINS (frontend URL) and
+# NEXT_PUBLIC_API_BASE_URL (backend URL) to match.
+
+services:
+  # ---------------------------------------------------------------------------
+  # Backend — FastAPI Web Service (free plan)
+  # ---------------------------------------------------------------------------
+  - type: web
+    runtime: python
+    name: isometric-mto-backend
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/health
+    envVars:
+      # Pinned for reproducible builds (see backend/pyproject.toml requires-python).
+      - key: PYTHON_VERSION
+        value: "3.14.10"
+      - key: ENVIRONMENT
+        value: production
+      - key: LOG_LEVEL
+        value: INFO
+      # Set this secret in the Render Dashboard (Blueprint creation prompts for
+      # it). Leave empty to run in safe mock mode without calling Gemini.
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      # Only the deployed frontend origin may call this API (no wildcard).
+      - key: CORS_ALLOW_ORIGINS
+        value: '["https://isometric-mto-frontend.onrender.com"]'
+      - key: MAX_UPLOAD_SIZE_MB
+        value: "20"
+
+  # ---------------------------------------------------------------------------
+  # Frontend — Next.js static export (Static Site, free)
+  # ---------------------------------------------------------------------------
+  - type: web
+    runtime: static
+    name: isometric-mto-frontend
+    rootDir: frontend
+    # Render installs dependencies automatically (npm ci/install) before this
+    # command runs, so the build command only needs to run the Next.js build.
+    buildCommand: npm run build
+    staticPublishPath: ./out
+    envVars:
+      # Pin Node.js to a version verified against this project's build.
+      - key: NODE_VERSION
+        value: "24.18.0"
+      # Embedded into the client bundle at build time. Must be the backend's
+      # public HTTPS URL. Do NOT put any secret in a NEXT_PUBLIC_ variable.
+      - key: NEXT_PUBLIC_API_BASE_URL
+        value: https://isometric-mto-backend.onrender.com
+    # Single-page app served from /index.html; no client-side routes exist, so
+    # no rewrite rule is required. Static assets are cached aggressively by
+    # Render's CDN automatically.
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
