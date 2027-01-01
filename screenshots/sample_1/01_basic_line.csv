@@ -1,0 +1,7 @@
+﻿Item Number,Category,Description,Size (NPS),Schedule / Rating,Material Specification,End Type,Quantity,Unit,Length (m),Confidence,Remarks
+1,Pipe,"Pipe, NPS 6, Sch 40, CS","6""",Sch 40,CS,,4.8,M,4.8,1.00,Length converted from 4800 mm
+2,Fitting,"90 deg LR elbow, NPS 6, Sch 40","6""",Sch 40,,BW,2,EA,,1.00,
+3,Fitting,Concentric reducer 6 x 4 in,"6"" x 4""",,,BW,1,EA,,1.00,
+4,Flange,"Weld neck flange, NPS 4, Class 150","4""",,,FLGD,1,EA,,1.00,
+5,Gasket,"Gasket for flanged joint 4""","4""",,,,1,EA,,0.60,Derived from flanged joint.
+6,Bolt,"Bolt set for flanged joint 4""","4""",,,,1,SET,,0.60,Derived from flanged joint.

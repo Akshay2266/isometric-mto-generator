@@ -1,0 +1,17 @@
+﻿Item Number,Category,Description,Size (NPS),Schedule / Rating,Material Specification,End Type,Quantity,Unit,Length (m),Confidence,Remarks
+1,Pipe,Pipe,100,SCH 40,ASTM A106 Gr.B,BW,15.2,M,15.2,1.00,Item 1 from BOM
+2,Pipe,Pipe,50,SCH 40,ASTM A106 Gr.B,BW,6.8,M,6.8,1.00,Item 2 from BOM
+3,Fitting,Elbow 90 deg LR,100,SCH 40,ASTM A234 WPB,BW,4,EA,,1.00,Item 3 from BOM
+4,Fitting,Elbow 90 deg LR,50,SCH 40,ASTM A234 WPB,BW,3,EA,,1.00,Item 4 from BOM
+5,Fitting,Tee,100,SCH 40,ASTM A234 WPB,BW,2,EA,,1.00,Item 5 from BOM
+6,Fitting,Reducer (Ecc.),100x50,SCH 40,ASTM A234 WPB,BW,2,EA,,1.00,Item 6 from BOM
+7,Flange,Flange,100,,ASTM A105,FLGD,4,EA,,1.00,"Item 7 from BOM, 150#"
+8,Flange,Flange,50,,ASTM A105,FLGD,2,EA,,1.00,"Item 8 from BOM, 150#"
+9,Valve,Gate Valve,100,,ASTM A216 WCB,FLGD,1,EA,,1.00,"Item 9 from BOM, 150#"
+10,Valve,Check Valve,100,,ASTM A216 WCB,FLGD,1,EA,,1.00,"Item 10 from BOM, 150#"
+11,Valve,Control Valve,50,,ASTM A351 CF8M,FLGD,1,EA,,1.00,"Item 11 from BOM, 150#"
+12,Support,Pipe Support,,,CS,,5,EA,,1.00,Item 12 from BOM
+13,Gasket,Gasket for flanged joint 100,100,,,,4,EA,,0.60,Derived from flanged joint.
+14,Bolt,Bolt set for flanged joint 100,100,,,,4,SET,,0.60,Derived from flanged joint.
+15,Gasket,Gasket for flanged joint 50,50,,,,2,EA,,0.60,Derived from flanged joint.
+16,Bolt,Bolt set for flanged joint 50,50,,,,2,SET,,0.60,Derived from flanged joint.
